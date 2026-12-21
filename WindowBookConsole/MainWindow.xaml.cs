@@ -163,7 +163,7 @@ public partial class MainWindow : Window
     private void Accent_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (AccentChoice == null || AccentChoice.SelectedIndex < 0 || LogoBadge == null) return;
-        var colors = new[] { Color.FromRgb(69,216,238), Color.FromRgb(170,117,255), Color.FromRgb(83,151,255), Color.FromRgb(89,220,154) };
+        var colors = new[] { Color.FromRgb(69,216,238), Color.FromRgb(170,117,255), Color.FromRgb(83,151,255), Color.FromRgb(164,212,255) };
         LogoBadge.Background = new SolidColorBrush(colors[AccentChoice.SelectedIndex]);
         SavePreferences();
     }
