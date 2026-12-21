@@ -1,0 +1,25 @@
+name: Build WindowBook Console
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Publish Windows executable
+        run: dotnet publish WindowBookConsole/WindowBookConsole.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: WindowBookConsole-win-x64
+          path: publish/WindowBookConsole.exe
+          if-no-files-found: error
