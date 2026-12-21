@@ -1,21 +1,20 @@
-# WinBook Shell
+# WinBook Game Hub
 
-WinBook is a Windows 11 customization tool with its own full-screen desktop shell running as a normal Windows application.
+WinBook is a Windows 11 game-library shell. It presents a controller-friendly game hub where you can select games and launch them.
 
-## What it does
-- Provides a WinBook desktop surface and taskbar over Windows 11.
-- Includes a Start-style app panel that discovers and launches installed Start Menu shortcuts.
-- Includes wallpaper and accent customization.
-- Supports keyboard and Xbox XInput controller navigation.
-- Can optionally start when the current Windows user signs in.
+## Features
+- Import one or multiple Windows game `.exe` files using the Import EXE button.
+- Imported game paths are saved in `%AppData%\\WinBook\\imported-games.json` and remain in the library between launches.
+- Scan Start Menu shortcuts for installed launchers and games.
+- Select a game and press Enter or controller A to launch it.
+- Xbox controller navigation, wallpaper/accent customization, and optional sign-in startup.
+- Self-contained Windows x64 executable built by GitHub Actions.
 
-## Safe shell behavior
-WinBook does not overwrite the Windows Explorer shell registry setting or disable Explorer. It runs as a normal user application on top of Windows, and closing it returns to the standard Windows desktop. The optional sign-in setting writes only the current user's Run startup entry and can be switched off from Personalization.
+## Importing games
+Choose **Import EXE**, select one or more game executable files, and WinBook adds them to the library. The executable remains in its original folder; WinBook stores its path rather than copying the game. If you move or uninstall a game, import its EXE again from the new location.
+
+## Safe behavior
+WinBook runs as a normal application over Windows 11. It does not disable or replace Windows Explorer. Close WinBook to return to the regular Windows desktop.
 
 ## Build
-GitHub Actions builds a self-contained Windows x64 single-file executable on pushes to main and on manual dispatch. Download the WinBookConsole-win-x64 artifact from the Actions run.
-
-## Current limitations
-- App discovery currently uses Start Menu .lnk shortcuts; Microsoft Store/UWP and game platform libraries are not yet integrated.
-- Wallpaper choices are built-in gradients, not arbitrary image files yet.
-- This is the first shell layer; deeper Explorer integration and richer desktop customization are future work.
+GitHub Actions publishes `WinBook.exe` as the `WinBook-win-x64` artifact.
