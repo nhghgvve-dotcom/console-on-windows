@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.IO;
-namespace WindowBookConsole;
+namespace WinBookConsole;
 public static class GameLibrary
 {
     public static List<GameItem> Discover()
