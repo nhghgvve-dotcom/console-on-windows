@@ -59,13 +59,12 @@ public partial class MainWindow : Window
 
     private void RefreshGames()
     {
-        var discovered = GameLibrary.Discover();
-        var imported = LoadImportedGames();
-        var combined = discovered.Concat(imported).Where(g => File.Exists(g.Path))
+        games = GameLibrary.Discover().Concat(LoadImportedGames())
+            .Where(g => Directory.Exists(g.Path) || File.Exists(g.Path))
             .GroupBy(g => g.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
-            .OrderBy(g => g.Name).ToList();
-        AppsList.ItemsSource = combined;
-        AppCount.Text = $"{combined.Count} games";
+            .OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        ApplyGameFilter();
+        AppCount.Text = $"{games.Count} games detected";
         if (combined.Count > 0 && AppsList.SelectedIndex < 0) AppsList.SelectedIndex = 0;
     }
 
@@ -152,17 +151,21 @@ public partial class MainWindow : Window
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         if (AppsList == null) return;
-        var query = SearchBox.Text.Trim();
-        var source = AppsList.ItemsSource as IEnumerable<GameItem> ?? Enumerable.Empty<GameItem>();
-        // Keep the full library separately in the filtered view.
-        var all = GameLibrary.Discover().Concat(LoadImportedGames())
-            .Where(g => File.Exists(g.Path)).GroupBy(g => g.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
-        AppsList.ItemsSource = string.IsNullOrWhiteSpace(query) ? all : all.Where(g => g.Name.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
-        AppCount.Text = $"{AppsList.Items.Count} games";
+        ApplyGameFilter();
     }
+    private void ApplyGameFilter()
+    {
+        var query = SearchBox?.Text?.Trim() ?? "";
+        var filtered = string.IsNullOrWhiteSpace(query) ? games :
+            games.Where(g => g.Name.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        AppsList.ItemsSource = filtered;
+        AppCount.Text = $"{filtered.Count} of {games.Count} games";
+        if (filtered.Count > 0 && AppsList.SelectedIndex < 0) AppsList.SelectedIndex = 0;
+    }
+
     private void AppsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        // Selection drives the dashboard highlight; launch with A or Enter.
+        // Selected game is launched with A or Enter.
     }
     private void Wallpaper_Changed(object sender, SelectionChangedEventArgs e)
     {
