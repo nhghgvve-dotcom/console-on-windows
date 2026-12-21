@@ -3,38 +3,45 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="WinBook Game Hub" WindowStyle="None" ResizeMode="NoResize"
  WindowState="Maximized" WindowStartupLocation="CenterScreen"
- Background="#101510" KeyDown="Window_KeyDown" Loaded="Window_Loaded">
+ Background="#0B1020" KeyDown="Window_KeyDown" Loaded="Window_Loaded">
  <Window.Resources>
   <Style x:Key="DockButton" TargetType="Button">
    <Setter Property="Foreground" Value="#F3F7FC"/><Setter Property="Background" Value="#263B50"/>
-   <Setter Property="BorderBrush" Value="#45647D"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="BorderBrush" Value="#4C6B91"/><Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="16,10"/><Setter Property="Margin" Value="4,0"/>
    <Setter Property="FontSize" Value="13"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
   </Style>
   <Style x:Key="PanelButton" TargetType="Button">
    <Setter Property="Foreground" Value="#E8F2FA"/><Setter Property="Background" Value="#20364A"/>
-   <Setter Property="BorderBrush" Value="#36556C"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="BorderBrush" Value="#3E587D"/><Setter Property="BorderThickness" Value="1"/>
    <Setter Property="Padding" Value="14,11"/><Setter Property="Margin" Value="0,5"/>
    <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="FontSize" Value="13"/>
   </Style>
  </Window.Resources>
  <Grid x:Name="DesktopBackground">
   <Grid.Background><LinearGradientBrush x:Name="WallpaperBrush" StartPoint="0,0" EndPoint="1,1">
-   <GradientStop Color="#33452A" Offset="0"/><GradientStop Color="#18251A" Offset=".42"/><GradientStop Color="#090D0A" Offset="1"/>
+   <GradientStop Color="#25234B" Offset="0"/><GradientStop Color="#142747" Offset=".42"/><GradientStop Color="#080D1B" Offset="1"/>
   </LinearGradientBrush></Grid.Background>
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <Border Grid.Row="0" Background="#D90C130D" BorderBrush="#536B43" BorderThickness="0,0,0,1" Padding="20,10">
+  <Border Grid.Row="0" Background="#D90C1426" BorderBrush="#40577F" BorderThickness="0,0,0,1" Padding="20,10">
    <DockPanel>
     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-     <Border x:Name="LogoBadge" Width="28" Height="28" CornerRadius="14" Background="#8BC34A">
-      <TextBlock Text="W" Foreground="#15200E" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     <Border x:Name="LogoBadge" Width="34" Height="34" CornerRadius="9" Background="#152747" BorderBrush="#4A6C9B" BorderThickness="1">
+      <Viewbox Margin="3"><Canvas Width="28" Height="28">
+       <Ellipse Canvas.Left="8" Canvas.Top="1" Width="12" Height="12" Fill="#FFB78E"/>
+       <Path Data="M 1,15 C 6,10 9,20 14,15 S 22,10 27,15 L 27,20 C 22,15 19,25 14,20 S 6,15 1,20 Z" Fill="#72E4DF"/>
+       <Path Data="M 1,22 C 6,17 9,27 14,22 S 22,17 27,22 L 27,26 L 1,26 Z" Fill="#4779DF"/>
+      </Canvas></Viewbox>
      </Border>
-     <TextBlock Text="WINBOOK  •  GAME HUB" Foreground="White" FontSize="15" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+      <TextBlock Text="WINBOOK" Foreground="White" FontSize="15" FontWeight="Bold"/>
+      <TextBlock Text="COASTLINE GAME HUB" Foreground="#72E4DF" FontSize="8" FontWeight="Bold" Margin="0,1,0,0"/>
+     </StackPanel>
      <Button Content="Start" Click="Start_Click" Style="{StaticResource DockButton}" Margin="24,0,0,0"/>
      <Button Content="Customize" Click="Customize_Click" Style="{StaticResource DockButton}"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-     <TextBlock x:Name="ControllerStatus" Text="Controller: searching" Foreground="#B7C7A7" FontSize="11" VerticalAlignment="Center" Margin="0,0,18,0"/>
+     <TextBlock x:Name="ControllerStatus" Text="Controller: searching" Foreground="#AFC3DF" FontSize="11" VerticalAlignment="Center" Margin="0,0,18,0"/>
      <TextBlock x:Name="ClockText" Text="--:--" Foreground="White" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
      <Button Content="—" Click="Minimize_Click" Style="{StaticResource DockButton}" Margin="18,0,0,0"/>
      <Button Content="×" Click="ExitShell_Click" Style="{StaticResource DockButton}"/>
@@ -48,53 +55,53 @@
     <Button Content="↻   Refresh apps" Click="Refresh_Click" Style="{StaticResource PanelButton}" Width="150"/>
    </StackPanel>
    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top">
-    <TextBlock Text="GAMES  /  YOUR COLLECTION" Foreground="#D8EAF6" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
-    <TextBlock Text="Pick a title and press A or Enter to play." Foreground="#B7C7A7" FontSize="12" Margin="0,6,0,0" HorizontalAlignment="Right"/>
+    <TextBlock Text="GAMES  /  YOUR COLLECTION" Foreground="#D8E8FF" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
+    <TextBlock Text="Pick a title and press A or Enter to play." Foreground="#AFC3DF" FontSize="12" Margin="0,6,0,0" HorizontalAlignment="Right"/>
    </StackPanel>
    <Border x:Name="StartPanel" Width="440" MaxHeight="650" HorizontalAlignment="Left" VerticalAlignment="Bottom"
-    Background="#F0121A12" BorderBrush="#789653" BorderThickness="1" CornerRadius="18" Padding="20"
+    Background="#F0111B31" BorderBrush="#45638F" BorderThickness="1" CornerRadius="18" Padding="20"
     Visibility="Collapsed" Margin="0,0,0,12">
     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
      <DockPanel><TextBlock Text="My Games" Foreground="White" FontSize="24" FontWeight="SemiBold"/>
       <Button Content="×" Click="Start_Click" Style="{StaticResource DockButton}" DockPanel.Dock="Right"/></DockPanel>
      <TextBox x:Name="SearchBox" Grid.Row="1" Margin="0,15,0,14" Padding="12" FontSize="14"
-      Background="#283626" Foreground="White" BorderBrush="#71865D" TextChanged="SearchBox_TextChanged" ToolTip="Search games"/>
+      Background="#1A2944" Foreground="White" BorderBrush="#4D6C9A" TextChanged="SearchBox_TextChanged" ToolTip="Search games"/>
      <ListBox x:Name="AppsList" Grid.Row="2" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="14"
       SelectionChanged="AppsList_SelectionChanged" ScrollViewer.VerticalScrollBarVisibility="Auto">
-      <ListBox.ItemTemplate><DataTemplate><Border Background="#263D52" CornerRadius="9" Padding="13" Margin="0,3">
-       <DockPanel><TextBlock Text="▣" Foreground="#A4D65E" FontSize="18" Margin="0,0,12,0"/>
+      <ListBox.ItemTemplate><DataTemplate><Border Background="#243552" CornerRadius="9" Padding="13" Margin="0,3">
+       <DockPanel><TextBlock Text="▣" Foreground="#72E4DF" FontSize="18" Margin="0,0,12,0"/>
         <StackPanel><TextBlock Text="{Binding Name}" Foreground="White" FontWeight="SemiBold"/>
-         <TextBlock Text="{Binding Source}" Foreground="#B7C7A7" FontSize="10" Margin="0,3,0,0"/></StackPanel></DockPanel>
+         <TextBlock Text="{Binding Source}" Foreground="#AFC3DF" FontSize="10" Margin="0,3,0,0"/></StackPanel></DockPanel>
       </Border></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
-     <DockPanel Grid.Row="3" Margin="0,12,0,0"><TextBlock x:Name="AppCount" Text="Scanning games…" Foreground="#A9C0D0" VerticalAlignment="Center"/>
+     <DockPanel Grid.Row="3" Margin="0,12,0,0"><TextBlock x:Name="AppCount" Text="Scanning games…" Foreground="#AFC3DF" VerticalAlignment="Center"/>
       <Button Content="Import EXE" Click="ImportGames_Click" Style="{StaticResource DockButton}" DockPanel.Dock="Right"/></DockPanel>
     </Grid>
    </Border>
    <Border x:Name="CustomizePanel" Width="430" MaxHeight="650" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-    Background="#F0182B40" BorderBrush="#54748C" BorderThickness="1" CornerRadius="18" Padding="22"
+    Background="#F014203B" BorderBrush="#45638F" BorderThickness="1" CornerRadius="18" Padding="22"
     Visibility="Collapsed" Margin="0,0,0,12">
     <StackPanel>
      <DockPanel><TextBlock Text="Dashboard Settings" Foreground="White" FontSize="23" FontWeight="SemiBold"/>
       <Button Content="×" Click="Customize_Click" Style="{StaticResource DockButton}" DockPanel.Dock="Right"/></DockPanel>
-     <TextBlock Text="WALLPAPER" Foreground="#B5DC7B" FontSize="10" FontWeight="Bold" Margin="0,22,0,7"/>
+     <TextBlock Text="WALLPAPER" Foreground="#72E4DF" FontSize="10" FontWeight="Bold" Margin="0,22,0,7"/>
      <ComboBox x:Name="WallpaperChoice" SelectedIndex="0" SelectionChanged="Wallpaper_Changed" Padding="9" FontSize="13">
       <ComboBoxItem Content="Midnight blue"/><ComboBoxItem Content="Aurora purple"/><ComboBoxItem Content="Ocean teal"/><ComboBoxItem Content="Graphite"/>
      </ComboBox>
-     <TextBlock Text="ACCENT COLOR" Foreground="#8FDDEB" FontSize="10" FontWeight="Bold" Margin="0,18,0,7"/>
+     <TextBlock Text="ACCENT COLOR" Foreground="#9CB8FF" FontSize="10" FontWeight="Bold" Margin="0,18,0,7"/>
      <ComboBox x:Name="AccentChoice" SelectedIndex="0" SelectionChanged="Accent_Changed" Padding="9" FontSize="13">
-      <ComboBoxItem Content="Cyan"/><ComboBoxItem Content="Violet"/><ComboBoxItem Content="Blue"/><ComboBoxItem Content="Green"/>
+      <ComboBoxItem Content="Cyan"/><ComboBoxItem Content="Violet"/><ComboBoxItem Content="Blue"/><ComboBoxItem Content="Ice"/>
      </ComboBox>
      <CheckBox x:Name="StartupCheck" Content="Start WinBook when I sign in" Foreground="White" Margin="0,22,0,5"
       FontSize="13" Checked="Startup_Changed" Unchecked="Startup_Changed"/>
      <TextBlock Text="Adds WinBook to your personal Windows startup apps. It does not replace or disable Windows Explorer." Foreground="#B7C7A7" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,0"/>
-     <Border Background="#202B20" CornerRadius="10" Padding="12" Margin="0,18,0,0">
+     <Border Background="#1B2942" CornerRadius="10" Padding="12" Margin="0,18,0,0">
       <TextBlock Text="SAFE SHELL MODE  •  Windows remains underneath. Use Exit or Alt+F4 to return to the normal Windows desktop." Foreground="#C7D8E3" FontSize="11" TextWrapping="Wrap"/>
      </Border>
     </StackPanel>
    </Border>
   </Grid>
-  <Border Grid.Row="2" Background="#F00B100B" BorderBrush="#536B43" BorderThickness="0,1,0,0" Padding="14,10">
+  <Border Grid.Row="2" Background="#F00A1020" BorderBrush="#40577F" BorderThickness="0,1,0,0" Padding="14,10">
    <DockPanel>
     <StackPanel Orientation="Horizontal">
      <Button Content="⊞" FontSize="19" Width="48" Click="Start_Click" Style="{StaticResource DockButton}"/>
@@ -102,7 +109,7 @@
      <Button Content="Import EXE" Click="ImportGames_Click" Style="{StaticResource DockButton}"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-     <TextBlock Text="Windows 11" Foreground="#A6B797" FontSize="11" VerticalAlignment="Center" Margin="0,0,16,0"/>
+     <TextBlock Text="Windows 11" Foreground="#AFC3DF" FontSize="11" VerticalAlignment="Center" Margin="0,0,16,0"/>
      <TextBlock x:Name="TaskbarClock" Text="--:--" Foreground="White" FontSize="12" VerticalAlignment="Center"/>
     </StackPanel>
    </DockPanel>
