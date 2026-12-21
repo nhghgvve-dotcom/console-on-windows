@@ -2,6 +2,7 @@ using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using System.Xml.Linq;
 
 namespace WinBookConsole;
 
@@ -9,7 +10,7 @@ public static class GameLibrary
 {
     private static readonly string[] GameNameHints =
     {
-        "game", "steam", "epic", "xbox", "minecraft", "fortnite", "roblox",
+        "minecraft", "fortnite", "roblox",
         "valorant", "riot", "ea app", "electronic arts", "battle.net", "blizzard",
         "ubisoft", "gog galaxy", "rockstar", "grand theft auto", "gta",
         "red dead", " forza", "halo", "call of duty", "overwatch", "apex legends",
@@ -23,6 +24,7 @@ public static class GameLibrary
         DiscoverStartMenuGames(items);
         DiscoverSteamGames(items);
         DiscoverEpicGames(items);
+        DiscoverMicrosoftStoreGames(items);
         DiscoverRegisteredGames(items);
         return items.Where(x => !string.IsNullOrWhiteSpace(x.Name) && !string.IsNullOrWhiteSpace(x.Path))
             .GroupBy(x => x.Path, StringComparer.OrdinalIgnoreCase)
@@ -123,6 +125,75 @@ public static class GameLibrary
             }
         }
         catch (UnauthorizedAccessException) { }
+    }
+
+
+    private static void DiscoverMicrosoftStoreGames(List<GameItem> items)
+    {
+        // Microsoft Store / Xbox PC games are packaged apps. Enumerate packages
+        // installed for the current Windows user and their launchable app IDs.
+        var script = "$ErrorActionPreference='SilentlyContinue'; Get-AppxPackage | ForEach-Object { " +
+            "$p=$_; [PSCustomObject]@{Name=$p.Name; Family=$p.PackageFamilyName; Location=$p.InstallLocation} " +
+            "} | ConvertTo-Json -Compress";
+        try
+        {
+            using var process = new Process
+            {
+                StartInfo = new ProcessStartInfo
+                {
+                    FileName = "powershell.exe",
+                    Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script.Replace("\"", "\\\"") + "\"",
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    CreateNoWindow = true
+                }
+            };
+            process.Start();
+            var output = process.StandardOutput.ReadToEnd();
+            process.WaitForExit(15000);
+            if (string.IsNullOrWhiteSpace(output)) return;
+
+            using var doc = JsonDocument.Parse(output);
+            var packages = doc.RootElement.ValueKind == JsonValueKind.Array
+                ? doc.RootElement.EnumerateArray().ToList()
+                : new List<JsonElement> { doc.RootElement };
+
+            foreach (var package in packages)
+            {
+                var packageName = package.TryGetProperty("Name", out var pn) ? pn.GetString() : null;
+                var family = package.TryGetProperty("Family", out var pf) ? pf.GetString() : null;
+                var location = package.TryGetProperty("Location", out var pl) ? pl.GetString() : null;
+                if (string.IsNullOrWhiteSpace(location) || !Directory.Exists(location) ||
+                    string.IsNullOrWhiteSpace(family)) continue;
+
+                var manifestPath = Path.Combine(location, "AppxManifest.xml");
+                if (!File.Exists(manifestPath)) continue;
+                try
+                {
+                    var manifest = XDocument.Load(manifestPath);
+                    XNamespace appNs = "http://schemas.microsoft.com/appx/manifest/foundation/windows10";
+                    foreach (var app in manifest.Descendants(appNs + "Application"))
+                    {
+                        var appId = (string?)app.Attribute("Id");
+                        var visual = app.Descendants().FirstOrDefault(e => e.Name.LocalName == "VisualElements");
+                        var display = (string?)visual?.Attribute("DisplayName");
+                        var name = !string.IsNullOrWhiteSpace(display) && !display.StartsWith("ms-resource:", StringComparison.OrdinalIgnoreCase)
+                            ? display : packageName;
+                        if (string.IsNullOrWhiteSpace(appId) || string.IsNullOrWhiteSpace(name) || !LooksLikeGame(name))
+                            continue;
+
+                        items.Add(new GameItem
+                        {
+                            Name = name,
+                            Path = $"shell:AppsFolder\\{family}!{appId}",
+                            Source = "Microsoft Store / Xbox app"
+                        });
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or System.Xml.XmlException or UnauthorizedAccessException) { }
+            }
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or JsonException) { }
     }
 
     private static void DiscoverRegisteredGames(List<GameItem> items)
