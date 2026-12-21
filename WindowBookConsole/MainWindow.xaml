@@ -1,91 +1,140 @@
 <Window x:Class="WindowBookConsole.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="WindowBook Console" Width="1280" Height="800" WindowStartupLocation="CenterScreen"
- WindowStyle="None" ResizeMode="CanResize" Background="#080B16" KeyDown="Window_KeyDown">
+ Title="WindowBook Console" Width="1280" Height="800" MinWidth="900" MinHeight="620"
+ WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+ Background="#071421" KeyDown="Window_KeyDown">
  <Window.Resources>
-  <Style x:Key="NavButton" TargetType="Button">
-   <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#D7D8E7"/>
-   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="15"/>
-   <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="FontSize" Value="16"/>
-   <Setter Property="Margin" Value="0,3"/>
+  <Style x:Key="TopButton" TargetType="Button">
+   <Setter Property="Foreground" Value="#C8D7E5"/><Setter Property="Background" Value="#182B3A"/>
+   <Setter Property="BorderBrush" Value="#365267"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Padding" Value="13,8"/><Setter Property="Margin" Value="4,0"/>
+   <Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/>
   </Style>
   <Style x:Key="AccentButton" TargetType="Button">
-   <Setter Property="Background" Value="#FF805CF6"/><Setter Property="Foreground" Value="White"/>
-   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="18,12"/>
-   <Setter Property="FontWeight" Value="Bold"/>
+   <Setter Property="Background" Value="#48D9F2"/><Setter Property="Foreground" Value="#06202D"/>
+   <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="22,12"/>
+   <Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style TargetType="ListBoxItem">
+   <Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,14,0"/>
+   <Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+    <Border x:Name="CardBorder" CornerRadius="15" BorderThickness="2" BorderBrush="#344B60" Background="#142A3A" Padding="3">
+     <ContentPresenter/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsSelected" Value="True"><Setter TargetName="CardBorder" Property="BorderBrush" Value="#52E5F5"/><Setter TargetName="CardBorder" Property="Background" Value="#244B5D"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="CardBorder" Property="BorderBrush" Value="#8A9FB6"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
   </Style>
  </Window.Resources>
- <Grid Margin="34">
-  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <DockPanel Grid.Row="0" Margin="0,0,0,28">
-   <StackPanel><TextBlock Text="WINDOWBOOK" Foreground="#A9A8C2" FontSize="13" FontWeight="Bold"/>
-    <TextBlock Text="CONSOLE" Foreground="White" FontSize="34" FontWeight="SemiBold"/></StackPanel>
+ <Grid Margin="38,24,38,22">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Grid.Row="0" Margin="0,0,0,22">
+   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <Border Width="38" Height="38" CornerRadius="19" Background="#21485B" BorderBrush="#5ADFF0" BorderThickness="1">
+     <TextBlock Text="W" Foreground="#75E8F4" FontSize="19" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+     <TextBlock Text="WINDOWBOOK" Foreground="White" FontSize="14" FontWeight="Bold"/>
+     <TextBlock Text="CONSOLE PROFILE" Foreground="#7F9BAC" FontSize="9" FontWeight="Bold"/>
+    </StackPanel>
+   </StackPanel>
    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-    <TextBlock x:Name="ControllerStatus" Text="XBOX CONTROLLER: SEARCHING" Foreground="#A9A8C2" Margin="0,0,24,0" VerticalAlignment="Center"/>
-    <Button Content="—" Click="Minimize_Click" Padding="12,7"/><Button Content="□" Click="Maximize_Click" Padding="12,7"/>
-    <Button Content="✕" Click="Close_Click" Padding="12,7"/>
+    <TextBlock x:Name="ControllerStatus" Text="● CONTROLLER SEARCHING" Foreground="#9CB5C4" FontSize="10" VerticalAlignment="Center" Margin="0,0,18,0"/>
+    <TextBlock Text="◈ 1,420   4K HDR   ◉ Wi-Fi" Foreground="#A7BDCA" FontSize="11" VerticalAlignment="Center" Margin="0,0,18,0"/>
+    <Button Content="LIBRARY" Tag="1" Click="Nav_Click" Style="{StaticResource TopButton}"/>
+    <Button Content="SETTINGS" Tag="2" Click="Nav_Click" Style="{StaticResource TopButton}"/>
+    <Button Content="—" Click="Minimize_Click" Style="{StaticResource TopButton}"/>
+    <Button Content="□" Click="Maximize_Click" Style="{StaticResource TopButton}"/>
+    <Button Content="✕" Click="Close_Click" Style="{StaticResource TopButton}"/>
    </StackPanel>
   </DockPanel>
-  <Grid Grid.Row="1">
-   <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-   <Border Background="#D9141A2D" CornerRadius="22" Padding="18" Margin="0,0,22,0">
-    <StackPanel>
-     <TextBlock Text="YOUR CONSOLE" Foreground="#8E91AE" FontSize="11" FontWeight="Bold" Margin="10,8,0,14"/>
-     <Button x:Name="HomeButton" Content="⌂   Home" Tag="0" Click="Nav_Click" Style="{StaticResource NavButton}"/>
-     <Button x:Name="LibraryButton" Content="▦   Library" Tag="1" Click="Nav_Click" Style="{StaticResource NavButton}"/>
-     <Button x:Name="SettingsButton" Content="⚙   Settings" Tag="2" Click="Nav_Click" Style="{StaticResource NavButton}"/>
-    </StackPanel>
+  <Grid Grid.Row="1" x:Name="HomeView" Margin="0,0,0,22">
+   <Grid.RowDefinitions><RowDefinition Height="248"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Border CornerRadius="20" BorderBrush="#45657A" BorderThickness="1" ClipToBounds="True">
+    <Grid>
+     <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#16394B" Offset="0"/><GradientStop Color="#26304D" Offset="0.52"/><GradientStop Color="#101B35" Offset="1"/></LinearGradientBrush></Grid.Background>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="0.92*"/><ColumnDefinition Width="1.08*"/></Grid.ColumnDefinitions>
+     <StackPanel Margin="34,27,0,24" VerticalAlignment="Center">
+      <TextBlock Text="FEATURED ADVENTURE" Foreground="#7DE7F2" FontSize="11" FontWeight="Bold"/>
+      <TextBlock Text="YOUR NEXT\nADVENTURE" Foreground="White" FontSize="34" FontWeight="SemiBold" Margin="0,8,0,5"/>
+      <TextBlock Text="Pick up where you left off." Foreground="#B8C9D5" FontSize="13"/>
+      <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+       <Button Content="▶  PLAY SELECTED" Click="PlayFeatured_Click" Style="{StaticResource AccentButton}"/>
+       <Button Content="MANAGE LIBRARY" Click="OpenLibrary_Click" Style="{StaticResource TopButton}" Margin="10,0,0,0"/>
+      </StackPanel>
+     </StackPanel>
+     <Grid Grid.Column="1" ClipToBounds="True">
+      <Ellipse Width="220" Height="220" Fill="#274E75" Opacity=".55" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="100,0,0,0"/>
+      <Ellipse Width="145" Height="145" Fill="#5A8C9E" Opacity=".22" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="100,0,0,0"/>
+      <Polygon Points="0,220 110,85 205,220" Fill="#263E59" Opacity=".9"/>
+      <Polygon Points="120,220 275,55 420,220" Fill="#182E47"/>
+      <Polygon Points="255,220 390,95 520,220" Fill="#31465E"/>
+      <Border Width="22" Height="82" Background="#7AD8E6" CornerRadius="10" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="100,70,0,0" Opacity=".9"/>
+      <Border Width="52" Height="52" CornerRadius="26" Background="#B1F4F3" Opacity=".18" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="100,0,0,0"/>
+     </Grid>
+    </Grid>
    </Border>
-   <Grid Grid.Column="1">
-    <Grid x:Name="HomeView">
-     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-     <Border Background="#241D2440" CornerRadius="26" Padding="30" Margin="0,0,0,22">
-      <StackPanel>
-       <TextBlock Text="READY WHEN YOU ARE" Foreground="#B8A7FF" FontSize="12" FontWeight="Bold"/>
-       <TextBlock Text="Your games. Your space." Foreground="White" FontSize="34" FontWeight="SemiBold" Margin="0,8,0,6"/>
-       <TextBlock Text="A controller-first gaming home for Windows 11." Foreground="#B6B8CC" FontSize="16"/>
-       <Button Content="OPEN GAME LIBRARY" Click="OpenLibrary_Click" Style="{StaticResource AccentButton}" HorizontalAlignment="Left" Margin="0,22,0,0"/>
+   <DockPanel Grid.Row="1" Margin="2,20,2,12">
+    <TextBlock Text="YOUR GAMES" Foreground="White" FontSize="20" FontWeight="SemiBold"/>
+    <TextBlock x:Name="HomeGameCount" Text="SCANNING LIBRARY…" Foreground="#8CA8B8" FontSize="10" VerticalAlignment="Center" DockPanel.Dock="Right"/>
+   </DockPanel>
+   <ListBox x:Name="HomeGamesList" Grid.Row="2" Height="170" Background="Transparent" BorderThickness="0"
+    ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+    SelectionMode="Single" Focusable="True">
+    <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+    <ListBox.ItemTemplate><DataTemplate>
+     <Border Width="158" Height="150" CornerRadius="12" Padding="12">
+      <Grid>
+       <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#294A68" Offset="0"/><GradientStop Color="#171D38" Offset="1"/></LinearGradientBrush></Grid.Background>
+       <StackPanel VerticalAlignment="Bottom">
+        <TextBlock Text="{Binding Name}" Foreground="White" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" MaxHeight="58"/>
+        <TextBlock Text="{Binding Source}" Foreground="#9FB6C5" FontSize="9" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
+       </StackPanel>
+      </Grid>
+     </Border>
+    </DataTemplate></ListBox.ItemTemplate>
+   </ListBox>
+  </Grid>
+  <Grid Grid.Row="2">
+   <Grid x:Name="LibraryView" Visibility="Collapsed">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,16">
+     <StackPanel><TextBlock Text="GAME LIBRARY" Foreground="White" FontSize="28" FontWeight="SemiBold"/>
+      <TextBlock x:Name="LibraryCount" Text="Scanning…" Foreground="#9CB5C4" Margin="0,4,0,0"/></StackPanel>
+     <Button Content="↻ REFRESH" DockPanel.Dock="Right" Click="Refresh_Click" Style="{StaticResource TopButton}"/>
+    </DockPanel>
+    <ListBox x:Name="GamesList" Grid.Row="1" Background="#142638" BorderBrush="#2B4A5E" Foreground="White" FontSize="16" Padding="8">
+     <ListBox.ItemTemplate><DataTemplate><Border Padding="16" Margin="3" Background="#1D3447" CornerRadius="10">
+      <StackPanel><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding Source}" Foreground="#91AABD" FontSize="11" Margin="0,4,0,0"/></StackPanel>
+     </Border></DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+   </Grid>
+   <Grid x:Name="SettingsView" Visibility="Collapsed">
+    <StackPanel><TextBlock Text="SETTINGS" Foreground="White" FontSize="28" FontWeight="SemiBold" Margin="0,0,0,22"/>
+     <Border Background="#142638" BorderBrush="#2B4A5E" BorderThickness="1" CornerRadius="16" Padding="24">
+      <StackPanel><TextBlock Text="Xbox controller" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
+       <TextBlock x:Name="ControllerDetails" Text="Connect an Xbox controller over USB or Bluetooth. XInput controllers are detected automatically." Foreground="#B6C8D4" TextWrapping="Wrap" Margin="0,8,0,0"/>
+       <TextBlock Text="D-pad / left stick: navigate   •   A: select   •   B: back   •   X: refresh   •   Y: home" Foreground="#B6C8D4" TextWrapping="Wrap" Margin="0,14,0,0"/>
       </StackPanel>
      </Border>
-     <StackPanel Grid.Row="1">
-      <TextBlock Text="QUICK LAUNCH" Foreground="White" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,14"/>
-      <TextBlock Text="Installed Start Menu shortcuts appear in Library. Select one and press A / Enter to launch." Foreground="#AEB1C8" FontSize="14" TextWrapping="Wrap"/>
-     </StackPanel>
-    </Grid>
-    <Grid x:Name="LibraryView" Visibility="Collapsed">
-     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-     <DockPanel Margin="0,0,0,16">
-      <StackPanel><TextBlock Text="GAME LIBRARY" Foreground="White" FontSize="27" FontWeight="SemiBold"/>
-       <TextBlock x:Name="LibraryCount" Text="Scanning…" Foreground="#AEB1C8" Margin="0,4,0,0"/></StackPanel>
-      <Button Content="↻ Refresh" DockPanel.Dock="Right" Click="Refresh_Click" Padding="14,8"/>
-     </DockPanel>
-     <ListBox x:Name="GamesList" Grid.Row="1" Background="#D9141A2D" BorderThickness="0" Foreground="White" FontSize="17" Padding="8" ScrollViewer.VerticalScrollBarVisibility="Auto">
-      <ListBox.ItemTemplate><DataTemplate><Border Padding="15" Margin="3" Background="#241F2944" CornerRadius="12">
-       <StackPanel><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding Source}" Foreground="#9297B4" FontSize="11" Margin="0,4,0,0"/></StackPanel>
-      </Border></DataTemplate></ListBox.ItemTemplate>
-     </ListBox>
-    </Grid>
-    <Grid x:Name="SettingsView" Visibility="Collapsed">
-     <StackPanel><TextBlock Text="SETTINGS" Foreground="White" FontSize="27" FontWeight="SemiBold" Margin="0,0,0,22"/>
-      <Border Background="#D9141A2D" CornerRadius="18" Padding="22">
-       <StackPanel><TextBlock Text="Xbox controller" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
-        <TextBlock x:Name="ControllerDetails" Text="Connect an Xbox controller over USB or Bluetooth. XInput controllers are detected automatically." Foreground="#B6B8CC" TextWrapping="Wrap" Margin="0,8,0,0"/>
-        <TextBlock Text="D-pad / left stick: navigate   •   A: select   •   B: back   •   X: refresh   •   Y: home" Foreground="#B6B8CC" TextWrapping="Wrap" Margin="0,14,0,0"/>
-       </StackPanel>
-      </Border>
-      <Border Background="#D9141A2D" CornerRadius="18" Padding="22" Margin="0,14,0,0">
-       <StackPanel><TextBlock Text="Windows desktop" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
-        <TextBlock Text="This preview runs as a normal app. Close it to return to Windows. Shell replacement will be a separate opt-in feature with recovery." Foreground="#B6B8CC" TextWrapping="Wrap" Margin="0,8,0,0"/>
-       </StackPanel>
-      </Border>
-     </StackPanel>
-    </Grid>
+     <Border Background="#142638" BorderBrush="#2B4A5E" BorderThickness="1" CornerRadius="16" Padding="24" Margin="0,14,0,0">
+      <StackPanel><TextBlock Text="Windows desktop" Foreground="White" FontSize="18" FontWeight="SemiBold"/>
+       <TextBlock Text="WindowBook Console runs as a normal Windows app. Close it to return to Windows. Shell replacement remains a separate opt-in feature with recovery." Foreground="#B6C8D4" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
    </Grid>
   </Grid>
-  <DockPanel Grid.Row="2" Margin="0,20,0,0">
-   <TextBlock Text="A SELECT     B BACK     X REFRESH     Y HOME" Foreground="#858AA7" FontSize="12" VerticalAlignment="Center"/>
-   <TextBlock Text="WINDOWS 11  •  PREVIEW BUILD" Foreground="#858AA7" FontSize="12" DockPanel.Dock="Right"/>
-  </DockPanel>
+  <Border Grid.Row="3" Background="#132638" BorderBrush="#2D4B5D" BorderThickness="1" CornerRadius="12" Padding="13,9" Margin="0,18,0,0">
+   <DockPanel>
+    <TextBlock Text="Ⓐ SELECT     Ⓑ BACK     ⓧ REFRESH     Ⓨ HOME" Foreground="#B5C8D4" FontSize="11" VerticalAlignment="Center"/>
+    <TextBlock Text="WINDOWS 11  •  CONSOLE PREVIEW" Foreground="#7893A4" FontSize="10" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+   </DockPanel>
+  </Border>
  </Grid>
 </Window>
