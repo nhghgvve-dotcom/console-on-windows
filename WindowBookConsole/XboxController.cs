@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
-namespace WindowBookConsole;
+namespace WinBookConsole;
 public sealed class XboxController : IDisposable
 {
     [StructLayout(LayoutKind.Sequential)]
