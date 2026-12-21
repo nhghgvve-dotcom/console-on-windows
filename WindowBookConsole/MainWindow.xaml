@@ -1,7 +1,7 @@
 <Window x:Class="WinBookConsole.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="WinBook Shell" WindowStyle="None" ResizeMode="NoResize"
+ Title="WinBook Game Hub" WindowStyle="None" ResizeMode="NoResize"
  WindowState="Maximized" WindowStartupLocation="CenterScreen"
  Background="#081321" KeyDown="Window_KeyDown" Loaded="Window_Loaded">
  <Window.Resources>
@@ -29,7 +29,7 @@
      <Border x:Name="LogoBadge" Width="28" Height="28" CornerRadius="14" Background="#45D8EE">
       <TextBlock Text="W" Foreground="#092333" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
      </Border>
-     <TextBlock Text="WinBook" Foreground="White" FontSize="15" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+     <TextBlock Text="WinBook GAME HUB" Foreground="White" FontSize="15" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
      <Button Content="Start" Click="Start_Click" Style="{StaticResource DockButton}" Margin="24,0,0,0"/>
      <Button Content="Customize" Click="Customize_Click" Style="{StaticResource DockButton}"/>
     </StackPanel>
@@ -43,22 +43,22 @@
   </Border>
   <Grid Grid.Row="1" Margin="34">
    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">
-    <Button Content="▦   Apps" Click="Start_Click" Style="{StaticResource PanelButton}" Width="150"/>
+    <Button Content="🎮   Game Library" Click="Start_Click" Style="{StaticResource PanelButton}" Width="150"/>
     <Button Content="⚙   Customize" Click="Customize_Click" Style="{StaticResource PanelButton}" Width="150"/>
     <Button Content="↻   Refresh apps" Click="Refresh_Click" Style="{StaticResource PanelButton}" Width="150"/>
    </StackPanel>
    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top">
-    <TextBlock Text="YOUR WINDOWS DESKTOP" Foreground="#D8EAF6" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
-    <TextBlock Text="A customizable shell running over Windows 11" Foreground="#A8C0D0" FontSize="12" Margin="0,6,0,0" HorizontalAlignment="Right"/>
+    <TextBlock Text="YOUR GAME LIBRARY" Foreground="#D8EAF6" FontSize="11" FontWeight="Bold" HorizontalAlignment="Right"/>
+    <TextBlock Text="Select a game to launch it, or import your own EXE files." Foreground="#A8C0D0" FontSize="12" Margin="0,6,0,0" HorizontalAlignment="Right"/>
    </StackPanel>
    <Border x:Name="StartPanel" Width="440" MaxHeight="650" HorizontalAlignment="Left" VerticalAlignment="Bottom"
     Background="#F0182B40" BorderBrush="#54748C" BorderThickness="1" CornerRadius="18" Padding="20"
     Visibility="Collapsed" Margin="0,0,0,12">
     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-     <DockPanel><TextBlock Text="Start" Foreground="White" FontSize="24" FontWeight="SemiBold"/>
+     <DockPanel><TextBlock Text="Game Library" Foreground="White" FontSize="24" FontWeight="SemiBold"/>
       <Button Content="×" Click="Start_Click" Style="{StaticResource DockButton}" DockPanel.Dock="Right"/></DockPanel>
      <TextBox x:Name="SearchBox" Grid.Row="1" Margin="0,15,0,14" Padding="12" FontSize="14"
-      Background="#263D52" Foreground="White" BorderBrush="#55738A" TextChanged="SearchBox_TextChanged" ToolTip="Search installed apps"/>
+      Background="#263D52" Foreground="White" BorderBrush="#55738A" TextChanged="SearchBox_TextChanged" ToolTip="Search games"/>
      <ListBox x:Name="AppsList" Grid.Row="2" Background="Transparent" BorderThickness="0" Foreground="White" FontSize="14"
       SelectionChanged="AppsList_SelectionChanged" ScrollViewer.VerticalScrollBarVisibility="Auto">
       <ListBox.ItemTemplate><DataTemplate><Border Background="#263D52" CornerRadius="9" Padding="13" Margin="0,3">
@@ -67,8 +67,8 @@
          <TextBlock Text="{Binding Source}" Foreground="#A9C0D0" FontSize="10" Margin="0,3,0,0"/></StackPanel></DockPanel>
       </Border></DataTemplate></ListBox.ItemTemplate>
      </ListBox>
-     <DockPanel Grid.Row="3" Margin="0,12,0,0"><TextBlock x:Name="AppCount" Text="Scanning apps…" Foreground="#A9C0D0" VerticalAlignment="Center"/>
-      <Button Content="Refresh" Click="Refresh_Click" Style="{StaticResource DockButton}" DockPanel.Dock="Right"/></DockPanel>
+     <DockPanel Grid.Row="3" Margin="0,12,0,0"><TextBlock x:Name="AppCount" Text="Scanning games…" Foreground="#A9C0D0" VerticalAlignment="Center"/>
+      <Button Content="Import EXE" Click="ImportGames_Click" Style="{StaticResource DockButton}" DockPanel.Dock="Right"/></DockPanel>
     </Grid>
    </Border>
    <Border x:Name="CustomizePanel" Width="430" MaxHeight="650" HorizontalAlignment="Right" VerticalAlignment="Bottom"
@@ -98,8 +98,8 @@
    <DockPanel>
     <StackPanel Orientation="Horizontal">
      <Button Content="⊞" FontSize="19" Width="48" Click="Start_Click" Style="{StaticResource DockButton}"/>
-     <Button Content="Apps" Click="Start_Click" Style="{StaticResource DockButton}"/>
-     <Button Content="Personalize" Click="Customize_Click" Style="{StaticResource DockButton}"/>
+     <Button Content="Games" Click="Start_Click" Style="{StaticResource DockButton}"/>
+     <Button Content="Import EXE" Click="ImportGames_Click" Style="{StaticResource DockButton}"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
      <TextBlock Text="Windows 11" Foreground="#8FAABD" FontSize="11" VerticalAlignment="Center" Margin="0,0,16,0"/>
