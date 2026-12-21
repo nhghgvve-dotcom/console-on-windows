@@ -25,23 +25,46 @@ public partial class MainWindow : Window
     private void HandleController(string action)
     {
         controllerSeen = true;
-        ControllerStatus.Text = "XBOX CONTROLLER: CONNECTED";
+        ControllerStatus.Text = "● XBOX CONTROLLER CONNECTED";
         if (action == "Y") { ShowView(0); return; }
         if (action == "B") { ShowView(0); return; }
         if (action == "X") { RefreshLibrary(); return; }
         if (LibraryView.Visibility == Visibility.Visible)
         {
-            if (action == "UP") MoveGame(-1);
-            if (action == "DOWN") MoveGame(1);
+            if (action == "UP" || action == "LEFT") MoveGame(-1);
+            if (action == "DOWN" || action == "RIGHT") MoveGame(1);
             if (action == "A") LaunchSelected();
+            return;
+        }
+        if (HomeView.Visibility == Visibility.Visible)
+        {
+            if (action == "LEFT") MoveHomeGame(-1);
+            if (action == "RIGHT") MoveHomeGame(1);
+            if (action == "A") LaunchHomeSelected();
+            if (action == "UP") ShowView(1);
+            if (action == "DOWN") ShowView(2);
             return;
         }
         if (action == "UP" || action == "DOWN")
         {
-            navIndex = Math.Clamp(navIndex + (action == "DOWN" ? 1 : -1), 0, 2);
+            navIndex = Math.Clamp(navIndex + (action == "DOWN" ? 1 : -1), 1, 2);
             UpdateNavFocus();
         }
         if (action == "A") ShowView(navIndex);
+    }
+
+    private void MoveHomeGame(int delta)
+    {
+        if (HomeGamesList.Items.Count == 0) return;
+        HomeGamesList.SelectedIndex = Math.Clamp(HomeGamesList.SelectedIndex + delta, 0, HomeGamesList.Items.Count - 1);
+        HomeGamesList.ScrollIntoView(HomeGamesList.SelectedItem);
+    }
+
+    private void LaunchHomeSelected()
+    {
+        if (HomeGamesList.SelectedItem is not GameItem item) { ShowView(1); return; }
+        try { GameLibrary.Launch(item); }
+        catch (Exception ex) { MessageBox.Show($"Couldn't launch {item.Name}.\n\n{ex.Message}", "WindowBook Console", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
 
     private void MoveGame(int delta)
@@ -62,8 +85,10 @@ public partial class MainWindow : Window
     {
         games = GameLibrary.Discover();
         GamesList.ItemsSource = games;
+        HomeGamesList.ItemsSource = games;
         LibraryCount.Text = $"{games.Count} Start Menu shortcuts found";
-        if (games.Count > 0) GamesList.SelectedIndex = 0;
+        HomeGameCount.Text = $"{games.Count} INSTALLED SHORTCUTS";
+        if (games.Count > 0) { GamesList.SelectedIndex = 0; HomeGamesList.SelectedIndex = 0; }
     }
 
     private void ShowView(int index)
@@ -74,17 +99,14 @@ public partial class MainWindow : Window
         SettingsView.Visibility = index == 2 ? Visibility.Visible : Visibility.Collapsed;
         UpdateNavFocus();
         if (index == 1 && GamesList.Items.Count > 0) GamesList.Focus();
+        if (index == 0 && HomeGamesList.Items.Count > 0) HomeGamesList.Focus();
     }
 
-    private void UpdateNavFocus()
-    {
-        var buttons = new[] { HomeButton, LibraryButton, SettingsButton };
-        foreach (var button in buttons) button.Background = Brushes.Transparent;
-        buttons[navIndex].Background = new SolidColorBrush(Color.FromRgb(49, 42, 79));
-    }
+    private void UpdateNavFocus() { }
 
     private void Nav_Click(object sender, RoutedEventArgs e) => ShowView(int.Parse((string)((Button)sender).Tag));
     private void OpenLibrary_Click(object sender, RoutedEventArgs e) => ShowView(1);
+    private void PlayFeatured_Click(object sender, RoutedEventArgs e) => LaunchHomeSelected();
     private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshLibrary();
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Maximize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
