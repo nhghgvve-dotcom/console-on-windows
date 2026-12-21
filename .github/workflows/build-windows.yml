@@ -1,4 +1,4 @@
-name: Build WindowBook Console
+name: Build WinBook
 
 on:
   push:
@@ -20,6 +20,6 @@ jobs:
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
-          name: WindowBookConsole-win-x64
-          path: publish/WindowBookConsole.exe
+          name: WinBook-win-x64
+          path: publish/WinBook.exe
           if-no-files-found: error
