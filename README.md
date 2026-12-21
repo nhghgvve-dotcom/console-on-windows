@@ -1,4 +1,4 @@
-# WindowBook Console
+# Windows 11Console
 
 Windows 11 console-style launcher prototype with Xbox XInput controller navigation.
 
