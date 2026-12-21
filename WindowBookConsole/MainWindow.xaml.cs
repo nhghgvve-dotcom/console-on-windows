@@ -8,7 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace WindowBookConsole;
+namespace WinBookConsole;
 
 public partial class MainWindow : Window
 {
@@ -18,7 +18,7 @@ public partial class MainWindow : Window
     private bool loadingSettings;
 
     private static string RunKey => @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string RunValue = "WindowBookShell";
+    private const string RunValue = "WinBookShell";
 
     public MainWindow()
     {
@@ -86,7 +86,7 @@ public partial class MainWindow : Window
         try { GameLibrary.Launch(item); }
         catch (Exception ex)
         {
-            MessageBox.Show($"Couldn't open {item.Name}.\n\n{ex.Message}", "WindowBook", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show($"Couldn't open {item.Name}.\n\n{ex.Message}", "WinBook", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -149,7 +149,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Couldn't update the sign-in setting.\n\n{ex.Message}", "WindowBook", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show($"Couldn't update the sign-in setting.\n\n{ex.Message}", "WinBook", MessageBoxButton.OK, MessageBoxImage.Warning);
             loadingSettings = true;
             StartupCheck.IsChecked = false;
             loadingSettings = false;
@@ -163,7 +163,7 @@ public partial class MainWindow : Window
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, false);
             StartupCheck.IsChecked = key?.GetValue(RunValue) is string;
-            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WindowBook", "appearance.txt");
+            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinBook", "appearance.txt");
             if (File.Exists(path))
             {
                 foreach (var line in File.ReadAllLines(path))
@@ -185,7 +185,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WindowBook");
+            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinBook");
             Directory.CreateDirectory(folder);
             File.WriteAllText(Path.Combine(folder, "appearance.txt"),
                 $"wallpaper={WallpaperChoice.SelectedIndex}{Environment.NewLine}accent={AccentChoice.SelectedIndex}");
