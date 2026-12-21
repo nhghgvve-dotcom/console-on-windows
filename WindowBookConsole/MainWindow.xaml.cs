@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -13,12 +14,13 @@ namespace WinBookConsole;
 public partial class MainWindow : Window
 {
     private XboxController? controller;
-    private List<GameItem> apps = new();
+    private List<GameItem> games = new();
     private readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool loadingSettings;
-
     private static string RunKey => @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValue = "WinBookShell";
+    private static string DataFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinBook");
+    private static string ImportedFile => Path.Combine(DataFolder, "imported-games.json");
 
     public MainWindow()
     {
@@ -31,62 +33,89 @@ public partial class MainWindow : Window
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
         LoadPreferences();
-        RefreshApps();
+        RefreshGames();
         controller = new XboxController(HandleController);
         UpdateClock();
     }
 
-    private void UpdateClock()
-    {
-        var now = DateTime.Now;
-        ClockText.Text = now.ToString("h:mm tt  •  ddd, MMM d");
-        TaskbarClock.Text = now.ToString("h:mm tt");
-    }
+    private void UpdateClock() => ClockText.Text = DateTime.Now.ToString("h:mm tt  •  ddd, MMM d");
 
     private void HandleController(string action)
     {
-        ControllerStatus.Text = "Controller: connected";
-        if (action == "Y") { ToggleStart(); return; }
+        ControllerStatus.Text = "● XBOX CONTROLLER CONNECTED";
         if (action == "B") { StartPanel.Visibility = Visibility.Collapsed; CustomizePanel.Visibility = Visibility.Collapsed; return; }
-        if (action == "X") { RefreshApps(); return; }
-        if (action == "A" && StartPanel.Visibility == Visibility.Visible)
+        if (action == "Y") { CustomizePanel.Visibility = CustomizePanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible; return; }
+        if (action == "X") { RefreshGames(); return; }
+        if (action == "A") { LaunchSelected(); return; }
+        if (action is "LEFT" or "RIGHT" or "UP" or "DOWN")
         {
-            if (AppsList.SelectedItem is GameItem selected) LaunchApp(selected);
-            return;
-        }
-        if (action == "UP" || action == "DOWN")
-        {
-            if (StartPanel.Visibility != Visibility.Visible) { ToggleStart(); return; }
+            if (StartPanel.Visibility != Visibility.Visible) StartPanel.Visibility = Visibility.Visible;
             if (AppsList.Items.Count == 0) return;
-            var delta = action == "DOWN" ? 1 : -1;
+            var delta = action is "LEFT" or "UP" ? -1 : 1;
             AppsList.SelectedIndex = Math.Clamp(AppsList.SelectedIndex + delta, 0, AppsList.Items.Count - 1);
             AppsList.ScrollIntoView(AppsList.SelectedItem);
         }
     }
 
-    private void RefreshApps()
+    private void RefreshGames()
     {
-        apps = GameLibrary.Discover();
-        ApplySearch();
+        var discovered = GameLibrary.Discover();
+        var imported = LoadImportedGames();
+        var combined = discovered.Concat(imported).Where(g => File.Exists(g.Path))
+            .GroupBy(g => g.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
+            .OrderBy(g => g.Name).ToList();
+        AppsList.ItemsSource = combined;
+        AppCount.Text = $"{combined.Count} games";
+        if (combined.Count > 0 && AppsList.SelectedIndex < 0) AppsList.SelectedIndex = 0;
     }
 
-    private void ApplySearch()
+    private List<GameItem> LoadImportedGames()
     {
-        if (AppsList == null) return;
-        var query = SearchBox.Text.Trim();
-        var filtered = string.IsNullOrWhiteSpace(query) ? apps :
-            apps.Where(x => x.Name.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
-        AppsList.ItemsSource = filtered;
-        AppCount.Text = $"{filtered.Count} apps";
-        if (filtered.Count > 0) AppsList.SelectedIndex = 0;
+        try { return File.Exists(ImportedFile) ? JsonSerializer.Deserialize<List<GameItem>>(File.ReadAllText(ImportedFile)) ?? new() : new(); }
+        catch { return new(); }
+    }
+
+    private void SaveImportedGames(List<GameItem> items)
+    {
+        Directory.CreateDirectory(DataFolder);
+        File.WriteAllText(ImportedFile, JsonSerializer.Serialize(items, new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    private void ImportGames_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Import game EXE files",
+            Filter = "Windows game executables (*.exe)|*.exe",
+            Multiselect = true,
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        var imported = LoadImportedGames();
+        foreach (var path in dialog.FileNames)
+        {
+            if (imported.Any(g => string.Equals(g.Path, path, StringComparison.OrdinalIgnoreCase))) continue;
+            imported.Add(new GameItem { Name = Path.GetFileNameWithoutExtension(path), Path = path, Source = "Imported EXE" });
+        }
+        SaveImportedGames(imported);
+        RefreshGames();
+    }
+
+    private void LaunchSelected()
+    {
+        if (AppsList.SelectedItem is GameItem selected) LaunchApp(selected);
     }
 
     private void LaunchApp(GameItem item)
     {
-        try { GameLibrary.Launch(item); }
+        try
+        {
+            if (!File.Exists(item.Path)) throw new FileNotFoundException("The game file could not be found. Import it again from its current location.", item.Path);
+            Process.Start(new ProcessStartInfo(item.Path) { UseShellExecute = true });
+        }
         catch (Exception ex)
         {
-            MessageBox.Show($"Couldn't open {item.Name}.\n\n{ex.Message}", "WinBook", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show($"Couldn't launch {item.Name}.\n\n{ex.Message}", "WinBook", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -99,18 +128,24 @@ public partial class MainWindow : Window
     }
 
     private void Start_Click(object sender, RoutedEventArgs e) => ToggleStart();
-
     private void Customize_Click(object sender, RoutedEventArgs e)
     {
-        var opening = CustomizePanel.Visibility != Visibility.Visible;
-        CustomizePanel.Visibility = opening ? Visibility.Visible : Visibility.Collapsed;
+        CustomizePanel.Visibility = CustomizePanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
         StartPanel.Visibility = Visibility.Collapsed;
     }
-
-    private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshApps();
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => ApplySearch();
+    private void Refresh_Click(object sender, RoutedEventArgs e) => RefreshGames();
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (AppsList == null) return;
+        var query = SearchBox.Text.Trim();
+        var source = AppsList.ItemsSource as IEnumerable<GameItem> ?? Enumerable.Empty<GameItem>();
+        // Keep the full library separately in the filtered view.
+        var all = GameLibrary.Discover().Concat(LoadImportedGames())
+            .Where(g => File.Exists(g.Path)).GroupBy(g => g.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+        AppsList.ItemsSource = string.IsNullOrWhiteSpace(query) ? all : all.Where(g => g.Name.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        AppCount.Text = $"{AppsList.Items.Count} games";
+    }
     private void AppsList_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
-
     private void Wallpaper_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (WallpaperBrush == null || WallpaperChoice.SelectedIndex < 0) return;
@@ -125,7 +160,6 @@ public partial class MainWindow : Window
         for (int i = 0; i < 3; i++) WallpaperBrush.GradientStops[i].Color = colors[i];
         SavePreferences();
     }
-
     private void Accent_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (AccentChoice == null || AccentChoice.SelectedIndex < 0 || LogoBadge == null) return;
@@ -133,7 +167,6 @@ public partial class MainWindow : Window
         LogoBadge.Background = new SolidColorBrush(colors[AccentChoice.SelectedIndex]);
         SavePreferences();
     }
-
     private void Startup_Changed(object sender, RoutedEventArgs e)
     {
         if (loadingSettings || StartupCheck == null) return;
@@ -143,19 +176,12 @@ public partial class MainWindow : Window
             if (StartupCheck.IsChecked == true)
             {
                 var exe = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule!.FileName!;
-                key?.SetValue(RunValue, $"\"{exe}\"");
+                key?.SetValue(RunValue, $"\\\"{exe}\\\"");
             }
             else key?.DeleteValue(RunValue, false);
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show($"Couldn't update the sign-in setting.\n\n{ex.Message}", "WinBook", MessageBoxButton.OK, MessageBoxImage.Warning);
-            loadingSettings = true;
-            StartupCheck.IsChecked = false;
-            loadingSettings = false;
-        }
+        catch (Exception ex) { MessageBox.Show($"Couldn't update sign-in setting.\n\n{ex.Message}", "WinBook", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
-
     private void LoadPreferences()
     {
         loadingSettings = true;
@@ -163,9 +189,8 @@ public partial class MainWindow : Window
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, false);
             StartupCheck.IsChecked = key?.GetValue(RunValue) is string;
-            var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinBook", "appearance.txt");
+            var path = Path.Combine(DataFolder, "appearance.txt");
             if (File.Exists(path))
-            {
                 foreach (var line in File.ReadAllLines(path))
                 {
                     var parts = line.Split('=');
@@ -173,42 +198,28 @@ public partial class MainWindow : Window
                     if (parts[0] == "wallpaper" && value >= 0 && value < WallpaperChoice.Items.Count) WallpaperChoice.SelectedIndex = value;
                     if (parts[0] == "accent" && value >= 0 && value < AccentChoice.Items.Count) AccentChoice.SelectedIndex = value;
                 }
-            }
         }
         catch { }
         finally { loadingSettings = false; }
-        Wallpaper_Changed(this, new SelectionChangedEventArgs(Selector.SelectionChangedEvent, new List< object >(), new List< object >()));
-        Accent_Changed(this, new SelectionChangedEventArgs(Selector.SelectionChangedEvent, new List< object >(), new List< object >()));
+        Wallpaper_Changed(this, new SelectionChangedEventArgs(Selector.SelectionChangedEvent, new List<object>(), new List<object>()));
+        Accent_Changed(this, new SelectionChangedEventArgs(Selector.SelectionChangedEvent, new List<object>(), new List<object>()));
     }
-
     private void SavePreferences()
     {
         try
         {
-            var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinBook");
-            Directory.CreateDirectory(folder);
-            File.WriteAllText(Path.Combine(folder, "appearance.txt"),
-                $"wallpaper={WallpaperChoice.SelectedIndex}{Environment.NewLine}accent={AccentChoice.SelectedIndex}");
+            Directory.CreateDirectory(DataFolder);
+            File.WriteAllText(Path.Combine(DataFolder, "appearance.txt"), $"wallpaper={WallpaperChoice.SelectedIndex}{Environment.NewLine}accent={AccentChoice.SelectedIndex}");
         }
         catch { }
     }
-
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void ExitShell_Click(object sender, RoutedEventArgs e) => Close();
-
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape)
-        {
-            StartPanel.Visibility = Visibility.Collapsed;
-            CustomizePanel.Visibility = Visibility.Collapsed;
-            e.Handled = true;
-        }
+        if (e.Key == Key.Escape) { StartPanel.Visibility = Visibility.Collapsed; CustomizePanel.Visibility = Visibility.Collapsed; e.Handled = true; }
         else if (e.Key == Key.F1) { ToggleStart(); e.Handled = true; }
         else if (e.Key == Key.F2) { Customize_Click(this, new RoutedEventArgs()); e.Handled = true; }
-        else if (e.Key == Key.Enter && StartPanel.Visibility == Visibility.Visible && AppsList.SelectedItem is GameItem item)
-        {
-            LaunchApp(item); e.Handled = true;
-        }
+        else if (e.Key == Key.Enter) { LaunchSelected(); e.Handled = true; }
     }
 }
