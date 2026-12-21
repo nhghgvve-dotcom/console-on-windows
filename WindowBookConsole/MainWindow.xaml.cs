@@ -127,7 +127,22 @@ public partial class MainWindow : Window
         if (opening) { SearchBox.Focus(); if (AppsList.Items.Count > 0) AppsList.SelectedIndex = 0; }
     }
 
-    private void Start_Click(object sender, RoutedEventArgs e) => ToggleStart();
+    private void Start_Click(object sender, RoutedEventArgs e)
+    {
+        StartPanel.Visibility = Visibility.Visible;
+        CustomizePanel.Visibility = Visibility.Collapsed;
+        SearchBox.Focus();
+        if (AppsList.Items.Count > 0 && AppsList.SelectedIndex < 0) AppsList.SelectedIndex = 0;
+    }
+    private void Home_Click(object sender, RoutedEventArgs e)
+    {
+        StartPanel.Visibility = Visibility.Visible;
+        CustomizePanel.Visibility = Visibility.Collapsed;
+    }
+    private void Media_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show("Media hub is coming soon. Your game library is ready to use.", "WinBook Media");
+    }
     private void Customize_Click(object sender, RoutedEventArgs e)
     {
         CustomizePanel.Visibility = CustomizePanel.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
@@ -145,7 +160,10 @@ public partial class MainWindow : Window
         AppsList.ItemsSource = string.IsNullOrWhiteSpace(query) ? all : all.Where(g => g.Name.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
         AppCount.Text = $"{AppsList.Items.Count} games";
     }
-    private void AppsList_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
+    private void AppsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // Selection drives the dashboard highlight; launch with A or Enter.
+    }
     private void Wallpaper_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (WallpaperBrush == null || WallpaperChoice.SelectedIndex < 0) return;
