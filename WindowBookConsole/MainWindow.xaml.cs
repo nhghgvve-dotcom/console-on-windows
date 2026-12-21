@@ -60,12 +60,12 @@ public partial class MainWindow : Window
     private void RefreshGames()
     {
         games = GameLibrary.Discover().Concat(LoadImportedGames())
-            .Where(g => Directory.Exists(g.Path) || File.Exists(g.Path))
+            .Where(g => g.Path.StartsWith("shell:AppsFolder\\", StringComparison.OrdinalIgnoreCase) || Directory.Exists(g.Path) || File.Exists(g.Path))
             .GroupBy(g => g.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First())
             .OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList();
         ApplyGameFilter();
         AppCount.Text = $"{games.Count} games detected";
-        if (combined.Count > 0 && AppsList.SelectedIndex < 0) AppsList.SelectedIndex = 0;
+        if (games.Count > 0 && AppsList.SelectedIndex < 0) AppsList.SelectedIndex = 0;
     }
 
     private List<GameItem> LoadImportedGames()
@@ -109,7 +109,13 @@ public partial class MainWindow : Window
     {
         try
         {
-            if (!File.Exists(item.Path)) throw new FileNotFoundException("The game file could not be found. Import it again from its current location.", item.Path);
+            if (item.Path.StartsWith("shell:AppsFolder\\", StringComparison.OrdinalIgnoreCase))
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", "\"" + item.Path + "\"") { UseShellExecute = true });
+                return;
+            }
+            if (!File.Exists(item.Path) && !Directory.Exists(item.Path))
+                throw new FileNotFoundException("The game file could not be found. Import it again from its current location.", item.Path);
             Process.Start(new ProcessStartInfo(item.Path) { UseShellExecute = true });
         }
         catch (Exception ex)
