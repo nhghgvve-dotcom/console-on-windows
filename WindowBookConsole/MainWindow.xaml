@@ -53,7 +53,7 @@
     <Button Content="✕" Click="Close_Click" Style="{StaticResource TopButton}"/>
    </StackPanel>
   </DockPanel>
-  <Grid Grid.Row="1" x:Name="HomeView" Margin="0,0,0,22">
+  <Grid Grid.Row="2" x:Name="HomeView" Margin="0,0,0,22">
    <Grid.RowDefinitions><RowDefinition Height="248"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <Border CornerRadius="20" BorderBrush="#45657A" BorderThickness="1" ClipToBounds="True">
     <Grid>
