@@ -1,4 +1,4 @@
-namespace WindowBookConsole;
+namespace WinBookConsole;
 public sealed class GameItem
 {
     public string Name { get; init; } = "";
